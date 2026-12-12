@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Франшиза SQ Market — магазин у дома в вашем ЖК | Астана</title>
+<meta name="description" content="Откройте SQ Market в своём жилом комплексе Астаны или присоедините действующий магазин к сети. Магазин у дома с корейским фудкортом. Первые 10 магазинов — взнос 3 млн ₸ и первый год без роялти. Общие закупки и маркетинг, запуск под ключ.">
+<meta name="theme-color" content="#0a6b3e">
+<!-- Черновик: не показывать в поиске. Убрать вместе с draft в franchise-data.js -->
+<meta name="robots" content="noindex, nofollow">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Франшиза SQ Market — магазин у дома в вашем ЖК">
+<meta property="og:description" content="Первые 10 магазинов открываются со взносом 3 млн ₸ и первый год работают без роялти. Общие закупки, маркетинг сети и запуск под ключ.">
+<meta property="og:url" content="https://sq-market.kz/franchise.html">
+<!-- Полный адрес: с относительным путём WhatsApp и Telegram картинку превью не показывают -->
+<meta property="og:image" content="https://sq-market.kz/assets/img/franchise/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ru_RU">
+<link rel="canonical" href="https://sq-market.kz/franchise.html">
+
+<link rel="icon" href="assets/img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="assets/css/tokens.css?v=40">
+<link rel="stylesheet" href="assets/css/base.css?v=40">
+<link rel="stylesheet" href="assets/css/components.css?v=40">
+<link rel="stylesheet" href="assets/css/sections.css?v=40">
+<link rel="stylesheet" href="assets/css/mobile.css?v=40">
+<link rel="stylesheet" href="assets/css/franchise.css?v=42">
+<link rel="preload" as="image" href="assets/img/franchise/facade.jpg" fetchpriority="high">
+</head>
+
+<body class="page-franchise">
+
+<!-- Прелоадера здесь нет специально: на страницу ведёт реклама,
+     и первый экран должен появляться сразу -->
+
+<div class="scroll-progress" aria-hidden="true"></div>
+
+<!-- ============================================================
+     ШАПКА
+     ============================================================ -->
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="index.html" aria-label="SQ Market — сайт магазина">
+      <img src="assets/img/logo-wordmark.png" alt="SQ Market" width="180" height="36">
+    </a>
+
+    <nav class="site-header__nav" aria-label="Основное меню">
+      <div class="pill-nav"></div>
+    </nav>
+
+    <div class="site-header__actions">
+      <a class="header-phone" href="#" data-phone>+7 702 843 98 09</a>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Сменить тему"></button>
+      <a class="btn btn--accent btn--sm fr-header-cta" href="#form" data-cta="header" data-magnetic>
+        <span class="btn__fill"></span>
+        <span class="btn__slot"><span>Получить условия</span><span aria-hidden="true">Получить условия</span></span>
+      </a>
+      <button class="icon-btn burger" type="button" aria-expanded="false" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-nav" aria-hidden="true">
+  <nav class="mobile-nav__links"></nav>
+  <div class="mobile-nav__foot">
+    <a class="btn btn--accent btn--block" href="#" data-wa="mobile-menu" target="_blank" rel="noopener">
+      <span class="btn__fill"></span>
+      <span class="btn__slot"><span>Написать в WhatsApp</span><span aria-hidden="true">Написать в WhatsApp</span></span>
+    </a>
+    <a class="btn btn--ghost btn--block" href="#" data-phone>
+      <span class="btn__fill"></span>
+      <span class="btn__slot"><span>+7 702 843 98 09</span><span aria-hidden="true">+7 702 843 98 09</span></span>
+    </a>
+  </div>
+</div>
+
+<main id="top">
+
+  <!-- ============================================================
+       ПЕРВЫЙ ЭКРАН
+       ============================================================ -->
+  <section class="fr-hero">
+    <!-- Фото фасада: справа на компьютере, сверху на телефоне -->
+    <div class="fr-hero__photo" aria-hidden="true" data-parallax="0.08">
+      <img id="fr-hero-img" src="assets/img/franchise/facade.jpg" alt="" width="960" height="1280" fetchpriority="high">
+    </div>
+    <div class="fr-hero__glow" aria-hidden="true"><i></i><i></i></div>
+    <div class="fr-hero__veil" aria-hidden="true"></div>
+
+    <div class="wrap fr-hero__inner">
+      <div class="fr-hero__main">
+        <p class="label" id="fr-hero-label" data-reveal></p>
+        <h1 id="fr-hero-title" data-fit data-split></h1>
+        <p class="lead" id="fr-hero-lead" data-reveal style="--d:220ms"></p>
+        <div class="fr-hero__cta row" id="fr-hero-cta" data-reveal style="--d:340ms"></div>
+        <a class="fr-hero__link" href="#fees" data-cta="hero-prices">
+          Все этапы и цены
+          <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+        </a>
+      </div>
+
+      <!-- Предложение текущего этапа: обновляется от числа открытых магазинов -->
+      <div class="fr-hero__side">
+        <aside class="fr-offer" id="fr-offer" data-reveal="right" style="--d:300ms" aria-live="polite"></aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ключевые факты формата -->
+  <section class="fr-strip" aria-label="Коротко о формате">
+    <div class="wrap fr-strip__grid" id="fr-strip"></div>
+  </section>
+
+  <!-- ============================================================
+       НАШИ ПРЕИМУЩЕСТВА — новый формат, фудкорт, кафе, туалет и намазхана
+       ============================================================ -->
+  <section id="advantages" class="section section--dark fr-adv-sec">
+    <div class="wrap">
+      <div class="sec-head sec-head--split">
+        <div>
+          <p class="label" id="fr-adv-label" data-reveal></p>
+          <h2 id="fr-adv-title" data-split></h2>
+        </div>
+        <p class="lead" id="fr-adv-lead" data-reveal style="--d:200ms"></p>
+      </div>
+      <div class="fr-adv" id="fr-adv"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ФОРМАТ МАГАЗИНА И УСЛОВИЯ СЕТИ
+       ============================================================ -->
+  <section id="format" class="section">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label" id="fr-format-label" data-reveal></p>
+        <h2 id="fr-format-title" data-split></h2>
+      </div>
+      <div class="fr-show" id="fr-format"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ГАЛЕРЕЯ — фото магазина от клиента
+       ============================================================ -->
+  <section class="section section--dark fr-gal-sec" id="fr-gallery" aria-labelledby="fr-gal-title">
+    <div class="wrap">
+      <div class="sec-head sec-head--split fr-gal__head">
+        <div>
+          <p class="label" id="fr-gal-label" data-reveal></p>
+          <h2 id="fr-gal-title" data-split></h2>
+        </div>
+        <div class="fr-gal__tools" data-reveal style="--d:200ms">
+          <p class="fr-gal__hint" id="fr-gal-hint"></p>
+          <div class="fr-gal__nav">
+            <button class="icon-btn" type="button" data-gal="-1" aria-label="Предыдущие фото">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M11.5 6 5 12l6.5 6"/></svg>
+            </button>
+            <button class="icon-btn" type="button" data-gal="1" aria-label="Следующие фото">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="fr-gal__rail" id="fr-gal-rail" tabindex="0" aria-label="Фотографии магазина"></div>
+  </section>
+
+  <div class="ticker ticker--orange fr-ticker" aria-hidden="true">
+    <div class="ticker__track" id="fr-ticker"></div>
+  </div>
+
+  <!-- ============================================================
+       ТАБЛИЦА ВЗНОСОВ
+       ============================================================ -->
+  <section id="fees" class="section fr-fees-sec">
+    <div class="wrap">
+      <div class="sec-head sec-head--split">
+        <div>
+          <p class="label" id="fr-fees-label" data-reveal></p>
+          <h2 id="fr-fees-title" data-split></h2>
+        </div>
+        <p class="lead" id="fr-fees-lead" data-reveal style="--d:200ms"></p>
+      </div>
+
+      <div class="fr-fees" id="fr-fees" data-reveal></div>
+      <div class="fr-fees__cta" id="fr-fees-cta" data-reveal></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       БЮДЖЕТ ОТКРЫТИЯ
+       ============================================================ -->
+  <section id="budget" class="section section--dark">
+    <div class="wrap">
+      <div class="sec-head sec-head--split">
+        <div>
+          <p class="label" id="fr-budget-label" data-reveal></p>
+          <h2 id="fr-budget-title" data-split></h2>
+        </div>
+        <p class="lead" id="fr-budget-lead" data-reveal style="--d:200ms"></p>
+      </div>
+
+      <div class="fr-budget">
+        <div class="fr-budget__calc" id="fr-budget-calc" data-reveal="left" aria-live="polite"></div>
+        <div class="fr-budget__existing" id="fr-budget-existing" data-reveal="right"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       РОЯЛТИ
+       ============================================================ -->
+  <section id="royalty" class="section">
+    <div class="wrap">
+      <div class="sec-head sec-head--split">
+        <div>
+          <p class="label" id="fr-royalty-label" data-reveal></p>
+          <h2 id="fr-royalty-title" data-split></h2>
+        </div>
+        <p class="lead" id="fr-royalty-lead" data-reveal style="--d:200ms"></p>
+      </div>
+      <div class="fr-royalty" id="fr-royalty" data-reveal></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ОТЗЫВ — скрыт, пока нет согласованного текста
+       ============================================================ -->
+  <section id="review" class="section section--tight" hidden>
+    <div class="wrap">
+      <figure class="fr-review" id="fr-review" data-reveal></figure>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ЗАЯВКА
+       ============================================================ -->
+  <section id="form" class="section fr-form-sec">
+    <div class="wrap">
+      <div class="sec-head sec-head--split">
+        <div>
+          <p class="label" id="fr-form-label" data-reveal></p>
+          <h2 id="fr-form-title" data-split></h2>
+        </div>
+        <p class="lead" id="fr-form-lead" data-reveal style="--d:200ms"></p>
+      </div>
+
+      <div class="fr-apply">
+        <div class="fr-apply__side">
+          <div class="fr-scen" id="fr-scen" data-reveal="left"></div>
+          <div class="fr-apply__contacts" id="fr-contacts" data-reveal="left" style="--d:160ms"></div>
+        </div>
+
+        <div class="fr-apply__main" data-reveal="right">
+          <form class="fr-form" id="fr-form" novalidate>
+            <fieldset class="fr-seg" id="fr-seg">
+              <legend>С чего начинаем <i aria-hidden="true">*</i></legend>
+              <div class="fr-seg__opts" id="fr-seg-opts"></div>
+              <p class="field__err" id="fr-seg-err"></p>
+            </fieldset>
+
+            <div class="contact__row">
+              <div class="field">
+                <input id="f-name" name="name" type="text" placeholder=" " required autocomplete="name" maxlength="80">
+                <label for="f-name">Как вас зовут *</label>
+                <p class="field__err"></p>
+              </div>
+              <div class="field">
+                <input id="f-phone" name="phone" type="tel" placeholder=" " required autocomplete="tel" inputmode="tel" maxlength="20">
+                <label for="f-phone">Телефон *</label>
+                <p class="field__err"></p>
+              </div>
+            </div>
+
+            <div class="contact__row">
+              <div class="field">
+                <input id="f-district" name="district" type="text" placeholder=" " maxlength="120">
+                <label for="f-district">Район или ЖК</label>
+                <p class="field__err"></p>
+              </div>
+              <div class="field field--unit">
+                <input id="f-area" name="area" type="text" placeholder=" " inputmode="numeric" maxlength="6">
+                <label for="f-area">Площадь помещения</label>
+                <span class="field__unit" aria-hidden="true">м²</span>
+                <p class="field__err"></p>
+              </div>
+            </div>
+
+            <!-- Ловушка для ботов: человек это поле не видит -->
+            <div class="fr-hp" aria-hidden="true">
+              <label for="f-company">Компания</label>
+              <input id="f-company" name="company" type="text" tabindex="-1" autocomplete="off">
+            </div>
+
+            <label class="fr-check" id="fr-consent-wrap">
+              <input type="checkbox" name="consent" id="f-consent" required>
+              <span class="fr-check__box" aria-hidden="true"></span>
+              <span class="fr-check__text" id="fr-consent-text"></span>
+            </label>
+            <p class="field__err" id="fr-consent-err"></p>
+
+            <button class="btn btn--accent btn--lg fr-form__submit" type="submit" id="fr-submit" data-magnetic>
+              <span class="btn__fill"></span>
+              <span class="btn__slot"><span id="fr-submit-a"></span><span aria-hidden="true" id="fr-submit-b"></span></span>
+              <span class="btn__ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg>
+              </span>
+            </button>
+
+            <div class="fr-form__error" id="fr-form-error" role="alert" hidden></div>
+          </form>
+
+          <div class="fr-done" id="fr-done" role="status" hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============================================================
+     ФУТЕР
+     ============================================================ -->
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer__grid">
+      <div class="footer__col">
+        <img src="assets/img/logo-wordmark.png" alt="SQ Market" width="200" height="40" style="margin-bottom:1rem">
+        <p class="muted" style="max-width:34ch">
+          Магазин у дома нового поколения от команды SQ PLOV.
+          Франшиза для предпринимателей Астаны.
+        </p>
+      </div>
+
+      <div class="footer__col">
+        <h4>Разделы</h4>
+        <ul id="footer-nav"></ul>
+      </div>
+
+      <div class="footer__col">
+        <h4>Связь</h4>
+        <ul>
+          <li><a href="#" data-phone>+7 702 843 98 09</a></li>
+          <li><a href="#" data-wa="footer" target="_blank" rel="noopener">Написать в WhatsApp</a></li>
+        </ul>
+        <h4 style="margin-top:1.4rem">Сеть</h4>
+        <ul>
+          <li><a href="index.html">Сайт магазина SQ Market</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__big" aria-hidden="true" data-fit>SQ MARKET</div>
+
+    <div class="footer__bottom">
+      <span>© <span id="year"></span> SQ Market. Астана, Казахстан.</span>
+      <span><a href="index.html">Вернуться на сайт магазина</a></span>
+    </div>
+  </div>
+</footer>
+
+<button class="icon-btn to-top" type="button" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11.5 12 5l6 6.5"/></svg>
+</button>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="modal__backdrop"></div>
+  <div class="modal__panel">
+    <button class="modal__close" type="button" aria-label="Закрыть">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="modal__content"></div>
+  </div>
+</div>
+
+<div class="modal lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Галерея">
+  <div class="modal__backdrop"></div>
+  <div class="modal__panel">
+    <div class="lightbox__stage"><img alt=""></div>
+    <div class="lightbox__bar">
+      <span class="lightbox__caption"></span>
+      <span class="row">
+        <span class="lightbox__count"></span>
+        <button class="icon-btn" type="button" data-lb-prev aria-label="Предыдущий кадр">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M11.5 6 5 12l6.5 6"/></svg>
+        </button>
+        <button class="icon-btn" type="button" data-lb-next aria-label="Следующий кадр">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg>
+        </button>
+        <button class="icon-btn" type="button" data-lb-close aria-label="Закрыть">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- Нижняя панель на телефоне: заявка и WhatsApp всегда под пальцем.
+     Появляется после первого экрана, прячется у формы и в подвале. -->
+<div class="fr-dock" id="fr-dock">
+  <a class="fr-dock__main" href="#form" data-cta="dock">
+    <span><b>Получить условия</b><small id="fr-dock-fee"></small></span>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg>
+  </a>
+  <a class="fr-dock__wa" href="#" data-wa="dock" target="_blank" rel="noopener" aria-label="Написать в WhatsApp" id="fr-dock-wa"></a>
+</div>
+
+<!-- ============================================================
+     СКРИПТЫ. Порядок важен.
+     ============================================================ -->
+<script src="assets/js/data.js?v=40"></script>
+<script src="assets/js/franchise-data.js?v=42"></script>
+<script src="assets/js/icons.js?v=40"></script>
+<script src="assets/js/core.js?v=40"></script>
+<script src="assets/js/ui.js?v=40"></script>
+<script src="assets/js/modal.js?v=40"></script>
+<script src="assets/js/nav.js?v=40"></script>
+<script src="assets/js/render.js?v=40"></script>
+<script src="assets/js/franchise.js?v=42"></script>
+</body>
+</html>

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Франшиза SQ Market — магазин у дома в вашем ЖК | Астана</title>
-<meta name="description" content="Откройте SQ Market в своём жилом комплексе Астаны или присоедините действующий магазин к сети. Магазин у дома с корейским фудкортом. Первые 10 магазинов — взнос 3 млн ₸ и первый год без роялти. Общие закупки и маркетинг, запуск под ключ.">
+<meta name="description" content="Откройте SQ Market в своём жилом комплексе Астаны или присоедините действующий магазин к сети. Магазин у дома с корейским фудкортом. Окупаемость 12–18 месяцев, год сопровождения 0 ₸. Команда запуска, дизайн, маркетинг и общие закупки.">
 <meta name="theme-color" content="#0a6b3e">
 <!-- Черновик: не показывать в поиске. Убрать вместе с draft в franchise-data.js -->
 <meta name="robots" content="noindex, nofollow">
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="Франшиза SQ Market — магазин у дома в вашем ЖК">
-<meta property="og:description" content="Первые 10 магазинов открываются со взносом 3 млн ₸ и первый год работают без роялти. Общие закупки, маркетинг сети и запуск под ключ.">
+<meta property="og:description" content="Окупаемость 12–18 месяцев, год сопровождения 0 ₸. Команда запуска, дизайн, маркетинг и общие закупки сети.">
 <meta property="og:url" content="https://sq-market.kz/franchise.html">
 <!-- Полный адрес: с относительным путём WhatsApp и Telegram картинку превью не показывают -->
 <meta property="og:image" content="https://sq-market.kz/assets/img/franchise/og.jpg">
@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="assets/css/components.css?v=40">
 <link rel="stylesheet" href="assets/css/sections.css?v=40">
 <link rel="stylesheet" href="assets/css/mobile.css?v=40">
-<link rel="stylesheet" href="assets/css/franchise.css?v=42">
+<link rel="stylesheet" href="assets/css/franchise.css?v=43">
 <link rel="preload" as="image" href="assets/img/franchise/facade.jpg" fetchpriority="high">
 </head>
 
@@ -101,10 +101,12 @@
       <div class="fr-hero__main">
         <p class="label" id="fr-hero-label" data-reveal></p>
         <h1 id="fr-hero-title" data-fit data-split></h1>
+        <!-- На телефоне карточка с заработком ниже кнопок, поэтому главное повторяем строкой -->
+        <p class="fr-hero__hook" id="fr-hero-hook"></p>
         <p class="lead" id="fr-hero-lead" data-reveal style="--d:220ms"></p>
         <div class="fr-hero__cta row" id="fr-hero-cta" data-reveal style="--d:340ms"></div>
         <a class="fr-hero__link" href="#fees" data-cta="hero-prices">
-          Все этапы и цены
+          Что входит во взнос
           <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
         </a>
       </div>
@@ -181,7 +183,7 @@
   </div>
 
   <!-- ============================================================
-       ТАБЛИЦА ВЗНОСОВ
+       ВЫГОДА ПАРТНЁРА: что входит во взнос, «сами или с нами»
        ============================================================ -->
   <section id="fees" class="section fr-fees-sec">
     <div class="wrap">
@@ -193,13 +195,13 @@
         <p class="lead" id="fr-fees-lead" data-reveal style="--d:200ms"></p>
       </div>
 
-      <div class="fr-fees" id="fr-fees" data-reveal></div>
+      <div class="fr-deal" id="fr-fees" data-in></div>
       <div class="fr-fees__cta" id="fr-fees-cta" data-reveal></div>
     </div>
   </section>
 
   <!-- ============================================================
-       БЮДЖЕТ ОТКРЫТИЯ
+       ОКУПАЕМОСТЬ
        ============================================================ -->
   <section id="budget" class="section section--dark">
     <div class="wrap">
@@ -212,24 +214,17 @@
       </div>
 
       <div class="fr-budget">
-        <div class="fr-budget__calc" id="fr-budget-calc" data-reveal="left" aria-live="polite"></div>
+        <div class="fr-budget__calc" id="fr-budget-calc" data-reveal="left"></div>
         <div class="fr-budget__existing" id="fr-budget-existing" data-reveal="right"></div>
       </div>
     </div>
   </section>
 
   <!-- ============================================================
-       РОЯЛТИ
+       ГОД СОПРОВОЖДЕНИЯ — 0 ₸
        ============================================================ -->
   <section id="royalty" class="section">
     <div class="wrap">
-      <div class="sec-head sec-head--split">
-        <div>
-          <p class="label" id="fr-royalty-label" data-reveal></p>
-          <h2 id="fr-royalty-title" data-split></h2>
-        </div>
-        <p class="lead" id="fr-royalty-lead" data-reveal style="--d:200ms"></p>
-      </div>
       <div class="fr-royalty" id="fr-royalty" data-reveal></div>
     </div>
   </section>
@@ -420,13 +415,13 @@
      СКРИПТЫ. Порядок важен.
      ============================================================ -->
 <script src="assets/js/data.js?v=40"></script>
-<script src="assets/js/franchise-data.js?v=42"></script>
+<script src="assets/js/franchise-data.js?v=43"></script>
 <script src="assets/js/icons.js?v=40"></script>
 <script src="assets/js/core.js?v=40"></script>
 <script src="assets/js/ui.js?v=40"></script>
 <script src="assets/js/modal.js?v=40"></script>
 <script src="assets/js/nav.js?v=40"></script>
 <script src="assets/js/render.js?v=40"></script>
-<script src="assets/js/franchise.js?v=42"></script>
+<script src="assets/js/franchise.js?v=43"></script>
 </body>
 </html>

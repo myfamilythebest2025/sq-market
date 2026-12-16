@@ -1,10 +1,10 @@
 /* ============================================================
    SQ MARKET — СТРАНИЦА «ФРАНШИЗА»
    ------------------------------------------------------------
-   Всё, что зависит от цены, считается в одном месте — функция
-   stage(opened). Её результат раздаётся первому экрану, таблице
-   взносов, смете и роялти. Поэтому при смене ступени эти блоки
-   не могут разойтись между собой.
+   Всё, что зависит от числа открытых магазинов, считается в одном
+   месте — функция stage(opened). Её результат раздаётся первому
+   экрану, чеку и блоку «Год сопровождения», поэтому при смене
+   ступени они не могут разойтись между собой.
 
    Откуда берётся число открытых магазинов (по старшинству):
    1) ?opened=N в адресе — только для проверки;
@@ -50,7 +50,6 @@ window.SQFranchise = (function () {
   }
   // «11-го» (с какого), «30-й» (по какой)
   const fromN = (n) => n + "-го";
-  const toN = (n) => n + "-й";
 
   /* ---------- Типографика: предлоги и тире не висят в конце строки ---------- */
   const SHORT = /(^|[\s(«])(в|во|с|со|к|ко|и|а|но|на|по|о|об|от|до|из|за|у|не|без|для|при|под|над)\s+/gi;
@@ -81,19 +80,18 @@ window.SQFranchise = (function () {
     const next = opened + 1;                                   // номер следующего открытия
     const idx = tiers.findIndex((t) => next >= t.from && next <= t.to);
     const tier = idx >= 0 ? tiers[idx] : null;
-    const after = tier ? tiers[idx + 1] || null : null;
     const last = tiers[tiers.length - 1];
     return {
       opened,
       next,
       idx,                      // -1 — все ступени пройдены (после 100-го)
       tier,
-      after,
       fee: tier ? tier.fee : null,
       left: tier ? tier.to - opened : 0,
       size: tier ? tier.to - tier.from + 1 : 0,
-      diff: tier && after ? after.fee - tier.fee : null,
       soldOut: !tier && opened >= last.to,
+      freeYear: opened < D.royalty.firstCount,   // первый год без роялти ещё действует
+      freeLeft: Math.max(0, D.royalty.firstCount - opened),
     };
   }
 
@@ -197,41 +195,39 @@ window.SQFranchise = (function () {
        </a>`;
   }
 
-  // Текст предложения текущего этапа (ТЗ: первый этап — дословно)
-  function offerText(s) {
-    if (!s.tier) {
-      return `Сеть открыла ${s.opened} ${plural(s.opened, "магазин", "магазина", "магазинов")} по франшизе. Условия для новых партнёров — по запросу: оставьте заявку, и менеджер всё расскажет.`;
-    }
-    const t = s.tier;
-    let txt = s.idx === 0
-      ? `Первые ${t.to} магазинов открываются со взносом ${short(t.fee)} и первый год работают без роялти.`
-      : `Магазины с ${fromN(t.from)} по ${toN(t.to)} открываются со взносом ${short(t.fee)}.`;
-    txt += s.after
-      ? ` С ${fromN(s.after.from)} магазина взнос вырастет до ${short(s.after.fee)}.`
-      : ` После ${fromN(t.to)} открытия условия — по запросу.`;
-    return txt;
-  }
+  /* «12–18 месяцев» и подстановка чисел в тексты вида «за {from}–{to} месяцев» */
+  const pay = D.payback;
+  const payText = () => `${pay.from}–${pay.to}${NB}месяцев`;
+  const payFill = (t) => String(t || "").replace("{from}", pay.from).replace("{to}", pay.to);
+
+  // «Осталось 3 места из 10» с полоской
+  const places = (left, size) => `
+    <div class="fr-offer__meter" role="img" aria-label="Занято ${size - left} из ${size} мест">
+      <i style="--p:${Math.round(((size - left) / size) * 100)}%"></i>
+    </div>
+    <p class="fr-offer__left"><b>Осталось ${left} ${plural(left, "место", "места", "мест")}</b> из ${size}</p>`;
 
   function heroOffer(s) {
-    const box = $("#fr-offer");
-    if (!s.tier) {
-      box.innerHTML = `
-        <p class="fr-offer__kicker">Взнос для новых магазинов</p>
-        <a class="fr-offer__fee fr-offer__fee--ask" href="#form" data-cta="hero-offer">Запросить условия</a>
-        <p class="fr-offer__text">${html(offerText(s))}</p>`;
-      return;
-    }
-    const pct = Math.round(((s.size - s.left) / s.size) * 100);
-    box.innerHTML = `
-      <p class="fr-offer__kicker"><span class="fr-dot" aria-hidden="true"></span><span>Текущий взнос · для ${html(fromN(s.next))} магазина</span></p>
-      <p class="fr-offer__fee">${esc(short(s.fee))}</p>
-      <p class="fr-offer__text">${html(offerText(s))}</p>
-      <div class="fr-offer__meter" role="img" aria-label="Занято ${s.size - s.left} из ${s.size} мест по этой цене">
-        <i style="--p:${pct}%"></i>
-      </div>
-      <p class="fr-offer__left">
-        <b>Осталось ${s.left} ${plural(s.left, "место", "места", "мест")}</b> из ${s.size} по ${esc(short(s.fee))}
-      </p>`;
+    const e = D.hero.earn || {};
+    const row = (value, text) => `<li><b>${value}</b><span>${esc(nb(text))}</span></li>`;
+    const rows = [];
+    if (e.value) rows.push(row(payText(), "окупаемость магазина"));
+    rows.push(s.fee != null
+      ? row(esc(short(s.fee)), "взнос с командой запуска")
+      : row('<a href="#form" data-cta="hero-offer">Запросить условия</a>', "взнос для новых магазинов"));
+    if (s.freeYear) rows.push(row("0" + NB + "₸", "год сопровождения"));
+
+    $("#fr-hero-hook").innerHTML = e.value
+      ? `${esc(nb(e.kicker))} <span class="nw">${esc(e.value)} ${esc(e.unit || "")}</span>`
+      : `Окупаемость <span class="nw">${payText()}</span>`;
+
+    $("#fr-offer").innerHTML = `
+      <p class="fr-offer__kicker"><span class="fr-dot" aria-hidden="true"></span><span>${esc(nb(e.kicker || "Франшиза SQ Market"))}</span></p>
+      <p class="fr-offer__fee">${e.value
+        ? `<b>${esc(e.value)}</b><span>${esc(e.unit || "")}</span>`
+        : `<b>${payText()}</b><span>окупаемость магазина</span>`}</p>
+      <ul class="fr-offer__rows">${rows.join("")}</ul>
+      ${e.value && e.note ? `<p class="fr-offer__note">${esc(nb(e.note))}</p>` : ""}`;
   }
 
   /* ============================================================
@@ -391,7 +387,8 @@ window.SQFranchise = (function () {
               ${it.chips ? `<ul class="fr-chips">${it.chips.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
             </div>
           </li>`).join("")}
-      </ol>`;
+      </ol>
+      ${f.note ? `<p class="fr-show__note">${esc(nb(f.note))}</p>` : ""}`;
   }
 
   /* Какой пункт сейчас у середины экрана — тот и на фото */
@@ -506,78 +503,104 @@ window.SQFranchise = (function () {
   }
 
   /* ============================================================
-     3. ТАБЛИЦА ВЗНОСОВ
+     3. ВЫГОДА: чек за взнос и сравнение «сами или с нами»
      ============================================================ */
   function feesStatic() {
     const f = D.fees;
     $("#fr-fees-label").textContent = f.label;
-    heading($("#fr-fees-title"), f.title);
     $("#fr-fees-lead").textContent = nb(f.lead);
   }
 
   function fees(s) {
     const f = D.fees;
-    const max = D.tiers[D.tiers.length - 1].fee;
+    const r = f.receipt;
+    const c = f.compare;
+    // «Платите 3, экономите 5» — только пока экономия больше взноса
+    const gain = s.fee != null && f.save > s.fee;
+    heading($("#fr-fees-title"), gain
+      ? f.title.replace("{fee}", short(s.fee)).replace("{save}", short(f.save))
+      : f.titlePlain);
 
-    const rows = D.tiers.map((t, i) => {
-      const done = s.opened >= t.to;
-      const cur = i === s.idx;
-      const status = cur
-        ? `<span class="fr-tier__badge">Текущий взнос</span>
-           <span class="fr-tier__left">осталось ${s.left} ${plural(s.left, "место", "места", "мест")}</span>`
-        : done ? `<span class="fr-tier__done">Места заняты</span>` : "";
-      return `
-        <div class="fr-tier ${cur ? "is-current" : ""} ${done ? "is-done" : ""}" role="row" ${cur ? 'aria-current="true"' : ""}>
-          <div class="fr-tier__range" role="cell">
-            <b>${t.from}–${t.to}</b>
-            <span>${html(`С ${fromN(t.from)} по ${toN(t.to)} включительно`)}</span>
+    const receipt = `
+      <div class="fr-receipt">
+        <div class="fr-receipt__out">
+          <div class="fr-receipt__paper">
+            <p class="fr-receipt__brand">SQ MARKET</p>
+            <p class="fr-receipt__sub">${esc(r.title)}</p>
+            <ul class="fr-receipt__rows">${r.rows.map((x) => `
+              <li><div><b>${esc(nb(x.name))}</b><span>${esc(nb(x.text))}</span></div><i>${esc(r.mark)}</i></li>`).join("")}
+            </ul>
+            <p class="fr-receipt__total"><span>Итого</span>${s.fee != null
+              ? `<b>${money(s.fee)}</b>`
+              : '<a href="#form" data-cta="fees-ask">Запросить условия</a>'}</p>
+            ${s.freeYear && r.foot ? `<p class="fr-receipt__foot">${esc(nb(r.foot))}</p>` : ""}
+            <div class="fr-receipt__code" aria-hidden="true"></div>
           </div>
-          <div class="fr-tier__fee" role="cell">
-            <b>${money(t.fee)}</b>
-            <i class="fr-tier__bar" style="--w:${Math.round((t.fee / max) * 100)}%" aria-hidden="true"></i>
-            ${status ? `<span class="fr-tier__status">${status}</span>` : ""}
-          </div>
-        </div>`;
-    });
-
-    // После 100-го открытия — отдельная строка «Запросить условия»
-    if (s.soldOut) {
-      const last = D.tiers[D.tiers.length - 1];
-      rows.push(`
-        <div class="fr-tier is-current" role="row" aria-current="true">
-          <div class="fr-tier__range" role="cell">
-            <b>${last.to + 1}+</b>
-            <span>С ${fromN(last.to + 1)} и далее</span>
-          </div>
-          <div class="fr-tier__fee" role="cell">
-            <a class="fr-tier__ask" href="#form" data-cta="fees-ask">Запросить условия</a>
-            <span class="fr-tier__status"><span class="fr-tier__badge">Текущий взнос</span></span>
-          </div>
-        </div>`);
-    }
-
-    $("#fr-fees").innerHTML = `
-      <div class="fr-tiers" role="table" aria-label="Разовый взнос по номеру открытия магазина">
-        <div class="fr-tiers__head" role="row">
-          <span role="columnheader">${esc(f.colNumber)}</span>
-          <span role="columnheader">${esc(f.colFee)}</span>
         </div>
-        ${rows.join("")}
       </div>`;
+
+    const versus = `
+      <div class="fr-vs" role="table" aria-label="Открытие магазина: сами или с SQ Market">
+        <div class="fr-vs__row fr-vs__row--head" role="row">
+          <span role="columnheader"><span class="sr-only">Что сравниваем</span></span>
+          <span role="columnheader">${ico("close")}${esc(nb(c.self))}</span>
+          <span role="columnheader">${ico("check")}${esc(nb(c.with))}</span>
+        </div>
+        ${c.rows.map((x) => `
+        <div class="fr-vs__row" role="row">
+          <b role="rowheader">${esc(nb(x.name))}</b>
+          <span class="fr-vs__self" role="cell">${ico("close")}<span>${esc(nb(x.self))}</span></span>
+          <span class="fr-vs__with" role="cell">${ico("check")}<span>${esc(nb(x.with))}</span></span>
+        </div>`).join("")}
+      </div>`;
+
+    const saving = gain ? `
+      <div class="fr-save">
+        <p class="fr-save__sum"><b>${esc(short(f.save))}</b><span>экономия партнёра</span></p>
+        <ul>${f.saving.map((x) => `<li><b>${esc(nb(x.when))}</b><span>${esc(nb(x.text))}</span></li>`).join("")}</ul>
+      </div>` : "";
+
+    $("#fr-fees").innerHTML = `${receipt}<div class="fr-deal__side">${versus}${saving}</div>`;
 
     $("#fr-fees-cta").innerHTML =
       btn("Обсудить открытие", "#form", "btn--accent btn--lg", 'data-cta="fees" data-scenario="new"') +
-      (s.diff ? `<p class="fr-fees__diff">${ico("ruble")}<span>Разница со следующим этапом — <b>${esc(short(s.diff))}</b></span></p>` : "");
+      (s.tier ? `<div class="fr-places"><p>${html(`Взнос ${short(s.fee)} для ${s.idx === 0 ? "первых " + s.tier.to : "ближайших " + s.size} магазинов`)}</p>${places(s.left, s.size)}</div>` : "");
   }
 
   /* ============================================================
-     4. БЮДЖЕТ ОТКРЫТИЯ
+     4. ОКУПАЕМОСТЬ: календарь на 24 месяца
+     Рисуем только то, что знаем: срок возврата вложений.
      ============================================================ */
   function budgetStatic() {
     const b = D.budget;
     $("#fr-budget-label").textContent = b.label;
-    heading($("#fr-budget-title"), b.title);
+    heading($("#fr-budget-title"), payFill(b.title));
     $("#fr-budget-lead").textContent = nb(b.lead || "");
+
+    const month = (m) => {
+      const kind = m < pay.from ? "is-before" : m <= pay.to ? "is-pay" : "is-after";
+      const mark = m === pay.from || m === pay.to ? m : "";
+      return `<i class="fr-m ${kind}" style="--i:${m}">${mark}</i>`;
+    };
+    const year = (k) => `
+      <div class="fr-pay__year"><span>${esc(b.years[k])}</span>${Array.from({ length: 12 }, (_, i) => month(k * 12 + i + 1)).join("")}</div>`;
+    const need = b.need;
+
+    $("#fr-budget-calc").innerHTML = `
+      <div class="fr-pay__cal" role="img" aria-label="${esc(payFill("Календарь на два года: вложения возвращаются с {from}-го по {to}-й месяц работы"))}">
+        ${b.years.map((_, k) => year(k)).join("")}
+      </div>
+      <ol class="fr-pay__steps">${b.steps.map((x, i) => `
+        <li class="is-${["before", "pay", "after"][i]}"><b>${html(payFill(x.name))}</b><span>${esc(nb(x.text))}</span></li>`).join("")}
+      </ol>
+      <div class="fr-need">
+        <h3>${esc(nb(need.title))}</h3>
+        <ul>${need.items.map((x) => `
+          <li>${ico(x.icon)}<div><b>${esc(nb(x.name))}</b><span>${esc(nb(x.text))}</span></div></li>`).join("")}
+        </ul>
+        <p>${esc(nb(need.sum).replace(/(\d+) (млн|м²)/g, "$1" + NB + "$2").replace("млн ₸", "млн" + NB + "₸"))}</p>
+      </div>`;
+
     const e = b.existing;
     $("#fr-budget-existing").innerHTML = `
       <div class="fr-exist">
@@ -591,81 +614,41 @@ window.SQFranchise = (function () {
       </div>`;
   }
 
-  function budget(s) {
-    const b = D.budget;
-    const sum = (k) => b.rows.reduce((a, r) => a + r[k], 0);
-    const fee = s.fee;
-    const total = fee != null ? sum("value") + fee : null;
-
-    const range = (r) =>
-      r.min !== r.max ? `ориентир ${mln(r.min)}–${mln(r.max)}${NB}млн${NB}₸` : "";
-
-    const parts = b.rows.map((r) => ({ n: r.name, v: r.value }));
-    if (fee != null) parts.push({ n: b.feeName, v: fee, fee: true });
-    const whole = parts.reduce((a, p) => a + p.v, 0);
-
-    const feeTier = s.tier
-      ? `магазины ${s.tier.from}–${s.tier.to}, текущий этап`
-      : "по запросу";
-
-    $("#fr-budget-calc").innerHTML = `
-      <div class="fr-stack" aria-hidden="true">
-        ${parts.map((p, i) => `<i class="fr-stack__seg fr-stack__seg--${p.fee ? "fee" : i}" style="--w:${(p.v / whole) * 100}%"></i>`).join("")}
-      </div>
-      <ul class="fr-brows">
-        ${b.rows.map((r, i) => `
-          <li class="fr-brow">
-            <span class="fr-brow__key fr-brow__key--${i}" aria-hidden="true"></span>
-            <div class="fr-brow__name"><b>${esc(r.name)}</b><span>${esc(nb(r.note))}</span>${r.plus ? `<span class="fr-brow__plus">${esc(nb(r.plus))}</span>` : ""}</div>
-            <div class="fr-brow__sum"><b>около ${esc(short(r.value))}</b>${range(r) ? `<span>${range(r)}</span>` : ""}</div>
-          </li>`).join("")}
-        <li class="fr-brow fr-brow--fee">
-          <span class="fr-brow__key fr-brow__key--fee" aria-hidden="true"></span>
-          <div class="fr-brow__name"><b>${esc(b.feeName)}</b><span>${esc(feeTier)}</span></div>
-          <div class="fr-brow__sum">${fee != null
-            ? `<b>${esc(short(fee))}</b>`
-            : `<a class="fr-tier__ask" href="#form" data-cta="budget-ask">Запросить условия</a>`}</div>
-        </li>
-      </ul>
-      <div class="fr-btotal">
-        <span class="fr-btotal__label">Итого по трём статьям</span>
-        ${total != null
-          ? `<b><small>около</small>${esc(short(total))}</b>
-             <em>диапазон ${mln(sum("min") + fee)}–${mln(sum("max") + fee)}${NB}млн${NB}₸</em>`
-          : `<b><small>около</small>${esc(short(sum("value")))}<small>+${NB}взнос</small></b><em>взнос — по${NB}запросу</em>`}
-      </div>`;
-  }
-
   /* ============================================================
-     5. РОЯЛТИ
+     5. ГОД СОПРОВОЖДЕНИЯ — 0 ₸
+     Ноль сложен из двенадцати месяцев.
      ============================================================ */
   function royalty(s) {
     const r = D.royalty;
-    $("#fr-royalty-label").textContent = r.label;
-    heading($("#fr-royalty-title"), r.title);
-    $("#fr-royalty-lead").textContent = nb(r.lead);
-
-    const left = Math.max(0, r.firstCount - s.opened);
-    const tag = left > 0
-      ? `<span class="fr-royalty__tag">Для первых ${r.firstCount} магазинов · осталось ${left} ${plural(left, "место", "места", "мест")}</span>`
-      : `<span class="fr-royalty__tag is-closed">Места для первых ${r.firstCount} магазинов заняты</span>`;
-
-    $("#fr-royalty").innerHTML = `
-      <div class="fr-royalty__box ${left > 0 ? "" : "is-closed"}">
-        ${tag}
-        <ol class="fr-rsteps">
-          ${r.steps.map((st, i) => `
-            <li class="fr-rstep" style="--d:${i * 110}ms">
-              <span class="fr-rstep__n">${i + 1}</span>
-              <span class="fr-rstep__period">${esc(st.period)}</span>
-              <b class="fr-rstep__val">${esc(st.value)}</b>
-              <span class="fr-rstep__note">${esc(st.note)}</span>
-            </li>`).join("")}
-        </ol>
-      </div>
-      <div class="fr-royalty__next">
-        <p>${esc(r.next)}</p>
-        ${btn(r.nextButton, "#form", left > 0 ? "btn--ghost" : "btn--accent", 'data-cta="royalty"')}
+    const box = $("#fr-royalty");
+    if (!s.freeYear) {
+      const c = r.closed;
+      box.innerHTML = `
+        <div class="fr-zero fr-zero--closed">
+          <div class="fr-zero__body"><h2>${esc(nb(c.title))}</h2><p>${esc(nb(c.text))}</p></div>
+          ${btn(c.button, "#form", "btn--accent", 'data-cta="royalty"')}
+        </div>`;
+      return;
+    }
+    const arc = (i) => {
+      const a0 = ((i * 30 + 3.5 - 90) * Math.PI) / 180, a1 = ((i * 30 + 26.5 - 90) * Math.PI) / 180, R = 74;
+      const pt = (a) => `${(100 + R * Math.cos(a)).toFixed(2)} ${(100 + R * Math.sin(a)).toFixed(2)}`;
+      return `<path style="--i:${i}" d="M${pt(a0)}A${R} ${R} 0 0 1 ${pt(a1)}"/>`;
+    };
+    box.innerHTML = `
+      <div class="fr-zero">
+        <div class="fr-zero__fig" role="img" aria-label="0 ₸">
+          <svg viewBox="0 0 200 200" fill="none" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => arc(i)).join("")}
+            <text x="100" y="98" text-anchor="middle">12</text><text class="is-small" x="100" y="120" text-anchor="middle">месяцев</text>
+          </svg><b aria-hidden="true">₸</b>
+        </div>
+        <div class="fr-zero__body">
+          <p class="fr-zero__tag">Для первых ${r.firstCount} магазинов · осталось ${s.freeLeft} ${plural(s.freeLeft, "место", "места", "мест")}</p>
+          <h2>${esc(nb(r.title))}</h2>
+          <p>${esc(nb(r.text))}</p>
+          <p class="fr-zero__ask">${esc(nb(r.ask))}</p>
+          ${btn(r.button, "#form", "btn--primary btn--lg", 'data-cta="royalty"')}
+        </div>
       </div>`;
   }
 
@@ -1065,6 +1048,7 @@ window.SQFranchise = (function () {
     const dock = $("#fr-dock");
     if (!dock || !("IntersectionObserver" in window)) return;
     $("#fr-dock-wa").innerHTML = ico("whatsapp");
+    $("#fr-dock-fee").textContent = "окупаемость " + payText();
     const seen = { hero: true, form: false, foot: false };
     const sync = () => {
       const show = !seen.hero && !seen.form && !seen.foot;
@@ -1125,14 +1109,11 @@ window.SQFranchise = (function () {
     state.s = s;
     heroOffer(s);
     fees(s);
-    budget(s);
     royalty(s);
-    const dockFee = $("#fr-dock-fee");
-    if (dockFee) dockFee.textContent = s.fee != null ? "взнос сейчас " + short(s.fee) : "условия по запросу";
     document.documentElement.dataset.frStage = s.idx;
     window.SQUI.refresh();
-    // блоки, которые уже были на экране, после пересборки показываем сразу
-    $$("#fr-offer, #fr-fees, #fr-fees-cta, #fr-budget-calc, #fr-royalty").forEach((el) => el.classList.add("is-in"));
+    // карточка стоит у нижнего края первого экрана — показываем её сразу, не дожидаясь прокрутки
+    $("#fr-offer").classList.add("is-in");
   }
 
   return {

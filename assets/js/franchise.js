@@ -60,6 +60,8 @@ window.SQFranchise = (function () {
       .replace(/\s+—/g, NB + "—")
       .replace(/SQ\s+(Market|MARKET|PLOV)/g, "SQ" + NB + "$1");
   }
+  /* Последнее слово не остаётся в строке одно */
+  const tail = (text) => nb(text).replace(/ (\S+)$/, NB + "$1");
   /* Текст в HTML: экранирование + «11-го» не рвётся по дефису */
   const html = (text) => esc(nb(text)).replace(/(\d+-(?:го|й))/g, '<span class="nw">$1</span>');
 
@@ -213,18 +215,20 @@ window.SQFranchise = (function () {
     const rows = [];
     if (e.value) rows.push(row(payText(), "окупаемость магазина"));
     rows.push(s.fee != null
-      ? row(esc(short(s.fee)), "взнос с командой запуска")
+      ? row(esc(short(s.fee)), "разовый взнос")
       : row('<a href="#form" data-cta="hero-offer">Запросить условия</a>', "взнос для новых магазинов"));
     if (s.freeYear) rows.push(row("0" + NB + "₸", "год сопровождения"));
 
+    // Сумма и всё, что после неё, держатся в одной строке
+    const [hookA, hookB = ""] = (e.hook || `${e.kicker} {value}`).split("{value}");
     $("#fr-hero-hook").innerHTML = e.value
-      ? `${esc(nb(e.kicker))} <span class="nw">${esc(e.value)} ${esc(e.unit || "")}</span>`
+      ? `${esc(nb(hookA))}<span class="nw">${esc(e.value)}${esc(nb(hookB))}</span>`
       : `Окупаемость <span class="nw">${payText()}</span>`;
 
     $("#fr-offer").innerHTML = `
       <p class="fr-offer__kicker"><span class="fr-dot" aria-hidden="true"></span><span>${esc(nb(e.kicker || "Франшиза SQ Market"))}</span></p>
       <p class="fr-offer__fee">${e.value
-        ? `<b>${esc(e.value)}</b><span>${esc(e.unit || "")}</span>`
+        ? `<b>${esc(e.value)}</b><span>${esc(nb(e.unit || ""))}</span>`
         : `<b>${payText()}</b><span>окупаемость магазина</span>`}</p>
       <ul class="fr-offer__rows">${rows.join("")}</ul>
       ${e.value && e.note ? `<p class="fr-offer__note">${esc(nb(e.note))}</p>` : ""}`;
@@ -503,7 +507,7 @@ window.SQFranchise = (function () {
   }
 
   /* ============================================================
-     3. ВЫГОДА: чек за взнос и сравнение «сами или с нами»
+     3. ВЫГОДА: чек за взнос, ценники мастеров, «сами или с нами»
      ============================================================ */
   function feesStatic() {
     const f = D.fees;
@@ -511,14 +515,27 @@ window.SQFranchise = (function () {
     $("#fr-fees-lead").textContent = nb(f.lead);
   }
 
+  /* Работа мастеров: сколько берут на рынке, сколько у нас и какая разница.
+     Экономию считаем от нижней границы рынка */
+  const range = (a, b) => (a === b ? mln(a) : `${mln(a)}–${mln(b)}`) + NB + "млн" + NB + "₸";
+  function works() {
+    const rows = ((D.fees.prices && D.fees.prices.rows) || []).filter((x) => x.market && x.ours);
+    const sum = (pick) => rows.reduce((acc, x) => acc + pick(x), 0);
+    const from = sum((x) => x.market[0]);
+    const to = sum((x) => x.market[1]);
+    const ours = sum((x) => x.ours);
+    return { rows, from, to, ours, save: Math.max(0, from - ours) };
+  }
+
   function fees(s) {
     const f = D.fees;
     const r = f.receipt;
     const c = f.compare;
-    // «Платите 3, экономите 5» — только пока экономия больше взноса
-    const gain = s.fee != null && f.save > s.fee;
+    const w = works();
+    // «Платите 3, экономите от 7» — только пока экономия больше взноса
+    const gain = s.fee != null && w.save > s.fee;
     heading($("#fr-fees-title"), gain
-      ? f.title.replace("{fee}", short(s.fee)).replace("{save}", short(f.save))
+      ? f.title.replace("{fee}", short(s.fee)).replace("{save}", short(w.save))
       : f.titlePlain);
 
     const receipt = `
@@ -534,10 +551,42 @@ window.SQFranchise = (function () {
               ? `<b>${money(s.fee)}</b>`
               : '<a href="#form" data-cta="fees-ask">Запросить условия</a>'}</p>
             ${s.freeYear && r.foot ? `<p class="fr-receipt__foot">${esc(nb(r.foot))}</p>` : ""}
+            ${r.note ? `<p class="fr-receipt__note">${esc(nb(r.note))}</p>` : ""}
             <div class="fr-receipt__code" aria-hidden="true"></div>
           </div>
         </div>
       </div>`;
+
+    // Ценники: рыночная цена зачёркнута, наша крупно
+    const tags = w.rows.length ? `
+      <div class="fr-tags">
+        <h3 class="fr-tags__rail">${esc(nb(f.prices.title))}</h3>
+        <ul class="fr-tags__row">${w.rows.map((x, i) => `
+          <li class="fr-tag" style="--i:${i}" data-in>
+            <div class="fr-tag__paper">
+              <div class="fr-tag__what"><b>${esc(nb(x.name))}</b><span>${esc(nb(x.text || ""))}</span></div>
+              <div class="fr-tag__price">
+                <p class="fr-tag__old"><span>${esc(nb(f.prices.market))}</span> <s>${esc(range(x.market[0], x.market[1]))}</s></p>
+                <p class="fr-tag__new"><span class="sr-only">у наших мастеров </span>${esc(mln(x.ours))}<small>${NB}млн${NB}₸</small></p>
+              </div>
+              <i class="fr-tag__code" aria-hidden="true"></i>
+            </div>
+          </li>`).join("")}
+        </ul>
+      </div>` : "";
+
+    const v = f.saving;
+    const saving = w.save > 0 && v ? `
+      <div class="fr-save">
+        <p class="fr-save__sum"><b>от${NB}${esc(short(w.save))}</b><span>${esc(nb(v.unit))}</span></p>
+        <div class="fr-save__calc">
+          <dl>
+            <div><dt>${esc(nb(v.market))}</dt><dd>${esc(range(w.from, w.to))}</dd></div>
+            <div><dt>${esc(nb(v.ours))}</dt><dd>${esc(short(w.ours))}</dd></div>
+          </dl>
+          ${v.more ? `<p>${esc(nb(v.more))}</p>` : ""}
+        </div>
+      </div>` : "";
 
     const versus = `
       <div class="fr-vs" role="table" aria-label="Открытие магазина: сами или с SQ Market">
@@ -549,22 +598,18 @@ window.SQFranchise = (function () {
         ${c.rows.map((x) => `
         <div class="fr-vs__row" role="row">
           <b role="rowheader">${esc(nb(x.name))}</b>
-          <span class="fr-vs__self" role="cell">${ico("close")}<span>${esc(nb(x.self))}</span></span>
-          <span class="fr-vs__with" role="cell">${ico("check")}<span>${esc(nb(x.with))}</span></span>
+          <span class="fr-vs__self" role="cell">${ico("close")}<span>${esc(tail(x.self))}</span></span>
+          <span class="fr-vs__with" role="cell">${ico("check")}<span>${esc(tail(x.with))}</span></span>
         </div>`).join("")}
       </div>`;
 
-    const saving = gain ? `
-      <div class="fr-save">
-        <p class="fr-save__sum"><b>${esc(short(f.save))}</b><span>экономия партнёра</span></p>
-        <ul>${f.saving.map((x) => `<li><b>${esc(nb(x.when))}</b><span>${esc(nb(x.text))}</span></li>`).join("")}</ul>
-      </div>` : "";
+    const cta = `
+      <div class="fr-fees__cta">
+        ${btn("Обсудить открытие", "#form", "btn--accent btn--lg", 'data-cta="fees" data-scenario="new"')}
+        ${s.tier ? `<div class="fr-places"><p>${html(`Взнос ${short(s.fee)} для ${s.idx === 0 ? "первых " + s.tier.to : "ближайших " + s.size} магазинов`)}</p>${places(s.left, s.size)}</div>` : ""}
+      </div>`;
 
-    $("#fr-fees").innerHTML = `${receipt}<div class="fr-deal__side">${versus}${saving}</div>`;
-
-    $("#fr-fees-cta").innerHTML =
-      btn("Обсудить открытие", "#form", "btn--accent btn--lg", 'data-cta="fees" data-scenario="new"') +
-      (s.tier ? `<div class="fr-places"><p>${html(`Взнос ${short(s.fee)} для ${s.idx === 0 ? "первых " + s.tier.to : "ближайших " + s.size} магазинов`)}</p>${places(s.left, s.size)}</div>` : "");
+    $("#fr-fees").innerHTML = `${receipt}<div class="fr-deal__side">${tags}${saving}${versus}</div>${cta}`;
   }
 
   /* ============================================================

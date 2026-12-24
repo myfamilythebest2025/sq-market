@@ -297,7 +297,7 @@ window.SQFranchise = (function () {
           </div>
           <ol class="fr-steps">${(f.steps || []).map((st, i) => `
             <li class="fr-step" style="--i:${i}">
-              <div class="fr-step__img"><img src="${esc(st.image)}" alt="" loading="lazy" decoding="async" width="540" height="720"></div>
+              <div class="fr-step__img"><img src="${esc(st.image)}" alt="" loading="lazy" decoding="async" width="720" height="900"></div>
               <span class="fr-step__n" aria-hidden="true">${i + 1}</span>
               <p class="fr-step__cap"><b>${esc(nb(st.title))}</b><span>${esc(nb(st.text || ""))}</span></p>
             </li>`).join("")}

@@ -135,9 +135,9 @@ window.SQ_FR = {
       title: "Молодёжный корейский фудкорт",
       text: "Корейский вайб, как в дорамах. Гость всё делает сам:",
       steps: [
-        { title: "Выбрал рамен", text: "на полке в зале",       image: "assets/img/franchise/adv-choose.jpg" },
-        { title: "Приготовил",   text: "сам, в аппарате",       image: "assets/img/franchise/adv-cook.jpg" },
-        { title: "Поел тут же",  text: "за столиком",           image: "assets/img/franchise/adv-eat.jpg" },
+        { title: "Выбрал рамен", text: "на полке в зале",       image: "assets/img/franchise/food-choose.jpg" },
+        { title: "Приготовил",   text: "сам, в аппарате",       image: "assets/img/franchise/food-cook.jpg" },
+        { title: "Поел тут же",  text: "за столиком",           image: "assets/img/franchise/food-eat.jpg" },
       ],
     },
 

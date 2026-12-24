@@ -439,13 +439,13 @@
   background: linear-gradient(180deg, #0a1511 0%, #060a08 100%);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 50px 80px -56px #000;
 }
-/* свет от табло падает на карточку */
+/* свет от табло падает на карточку; слой во всю карточку: его край посреди неё Safari рисует тонкой линией */
 .fr-ac--food::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0 0 30%;
-  background: radial-gradient(85% 100% at 62% 0%, rgba(104, 230, 92, 0.34), transparent 72%);
+  inset: 0;
+  background: radial-gradient(85% 70% at 62% 0%, rgba(104, 230, 92, 0.34), transparent 72%);
   pointer-events: none;
 }
 
@@ -1651,8 +1651,9 @@
   }
   .fr-step__img { height: auto; aspect-ratio: 1; border-radius: 13px; }
   .fr-step__img::after { display: none; }
-  /* квадрат из вертикального кадра: важное вверху, номер — внизу */
-  .fr-step__img img { object-position: 50% 3%; }
+  /* квадрат из кадра 4:5: в нём лицо и рамен, номер — внизу */
+  .fr-step__img img { object-position: 50% 25%; }
+  .fr-step:nth-child(2) .fr-step__img img { object-position: 50% 50%; }
   .fr-step:nth-child(3) .fr-step__img img { object-position: 50% 45%; }
   .fr-step__n { top: auto; bottom: 0.85rem; left: 0.85rem; width: 28px; height: 28px; font-size: 0.8rem; }
   .fr-step__cap { position: static; }
@@ -1885,6 +1886,10 @@
   /* подпись встаёт под число: рядом ей не хватает места */
   .fr-offer__rows li { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
   .fr-step__cap b { font-size: 0.78rem; }
+  /* вывеска «Рамен» рядом с длинным «Молодёжный» уходила за край карточки */
+  .fr-ac h3 { font-size: 1.24rem; }
+  .fr-ac--food .fr-ac__body { gap: 0.6rem; }
+  .fr-neon { width: 48px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
